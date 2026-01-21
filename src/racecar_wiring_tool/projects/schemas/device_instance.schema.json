@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/racecar-wiring/projects/device_instance.schema.json",
+  "title": "DeviceInstance",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "Immutable identifier for this device instance. Must start with 'D:' prefix.",
+      "type": "string",
+      "pattern": "^D:[a-zA-Z0-9_-]+$",
+      "readOnly": true
+    },
+    "label": {
+      "description": "Human-readable name for this instance (mutable).",
+      "type": "string"
+    },
+    "device_type_id": {
+      "description": "Reference to the library device_type.id that this instance is based on.",
+      "type": "string"
+    },
+    "reference_designator": {
+      "description": "Schematic reference designator (e.g., U1, J3).",
+      "type": "string"
+    },
+    "location": {
+      "description": "Physical or logical location information.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "description": "X coordinate in project layout (if applicable).",
+          "type": "number"
+        },
+        "y": {
+          "description": "Y coordinate in project layout (if applicable).",
+          "type": "number"
+        },
+        "z": {
+          "description": "Z coordinate or layer index (if applicable).",
+          "type": "number"
+        },
+        "zone": {
+          "description": "Named zone or region within the project.",
+          "type": "string"
+        }
+      }
+    },
+    "properties": {
+      "description": "Instance-level properties overriding or extending device_type properties.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "extensions": {
+      "description": "Forward-compatible extension slot for tool-specific data.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "device_type_id"
+  ]
+}

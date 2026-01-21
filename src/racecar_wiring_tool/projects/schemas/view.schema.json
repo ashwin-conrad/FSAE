@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/racecar-wiring/projects/view.schema.json",
+  "title": "View",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "Immutable identifier for this view. Must start with 'VIEW:' prefix.",
+      "type": "string",
+      "pattern": "^VIEW-[a-zA-Z0-9_-]+$",
+      "readOnly": true
+    },
+    "label": {
+      "description": "Human-readable name for this view.",
+      "type": "string"
+    },
+    "view_type": {
+      "description": "Type of view (e.g., logical, physical, harness).",
+      "type": "string"
+    },
+    "description": {
+      "description": "Long-form description of the view.",
+      "type": "string"
+    },
+    "nodes": {
+      "description": "Nodes belonging to this view.",
+      "type": "array",
+      "items": {
+        "$ref": "view_node.schema.json"
+      }
+    },
+    "edges": {
+      "description": "Edges belonging to this view.",
+      "type": "array",
+      "items": {
+        "$ref": "view_edge.schema.json"
+      }
+    },
+    "properties": {
+      "description": "View-level properties and settings.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "extensions": {
+      "description": "Forward-compatible extension slot for tool-specific data.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "view_type",
+    "nodes",
+    "edges"
+  ]
+}

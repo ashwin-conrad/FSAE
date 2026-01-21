@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/racecar-wiring/library/enums/electrical_class_enums.json",
+  "title": "ElectricalClassEnums",
+  "description": "Enumerations for electrical classifications.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "electrical_classes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "UNKNOWN",
+          "LV_POWER_12V",
+          "LV_POWER_24V",
+          "HV_POWER",
+          "LOGIC_3V3",
+          "LOGIC_5V",
+          "SENSOR_LOW_LEVEL",
+          "SENSOR_HIGH_LEVEL",
+          "DIGITAL_SINGLE_ENDED",
+          "DIGITAL_DIFFERENTIAL",
+          "ANALOG_LOW_NOISE",
+          "ANALOG_GENERAL",
+          "COMMUNICATION_CAN",
+          "COMMUNICATION_LIN",
+          "COMMUNICATION_ETHERNET",
+          "COMMUNICATION_OTHER",
+          "CHASSIS_GROUND",
+          "SIGNAL_GROUND",
+          "SHIELD",
+          "ESD_SENSITIVE",
+          "OTHER"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "electrical_classes"
+  ],
+  "definitions": {
+    "electrical_class": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "LV_POWER_12V",
+        "LV_POWER_24V",
+        "HV_POWER",
+        "LOGIC_3V3",
+        "LOGIC_5V",
+        "SENSOR_LOW_LEVEL",
+        "SENSOR_HIGH_LEVEL",
+        "DIGITAL_SINGLE_ENDED",
+        "DIGITAL_DIFFERENTIAL",
+        "ANALOG_LOW_NOISE",
+        "ANALOG_GENERAL",
+        "COMMUNICATION_CAN",
+        "COMMUNICATION_LIN",
+        "COMMUNICATION_ETHERNET",
+        "COMMUNICATION_OTHER",
+        "CHASSIS_GROUND",
+        "SIGNAL_GROUND",
+        "SHIELD",
+        "ESD_SENSITIVE",
+        "OTHER"
+      ]
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/racecar-wiring/drawio/drawio_mapping.schema.json",
+  "title": "DrawioMapping",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "node": {
+      "description": "Mapping for view nodes stored as draw.io vertex cells.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "view_node_id_attr": {
+          "description": "Cell attribute name for view_node_id (use 'id' for mxCell.id).",
+          "type": "string",
+          "default": "id"
+        },
+        "device_instance_id_attr": {
+          "description": "Cell attribute name for device_instance_id.",
+          "type": "string",
+          "default": "data-device-instance-id"
+        },
+        "ref_type_attr": {
+          "description": "Optional cell attribute name for ref_type.",
+          "type": "string",
+          "default": "data-ref-type"
+        },
+        "ref_id_attr": {
+          "description": "Optional cell attribute name for ref_id.",
+          "type": "string",
+          "default": "data-ref-id"
+        },
+        "symbol_id_attr": {
+          "description": "Optional cell attribute name for symbol_id.",
+          "type": "string",
+          "default": "data-symbol-id"
+        }
+      },
+      "required": [
+        "view_node_id_attr",
+        "device_instance_id_attr"
+      ]
+    },
+    "edge": {
+      "description": "Mapping for view edges stored as draw.io edge cells.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "view_edge_id_attr": {
+          "description": "Cell attribute name for view_edge_id (use 'id' for mxCell.id).",
+          "type": "string",
+          "default": "id"
+        },
+        "net_id_attr": {
+          "description": "Cell attribute name for net_id.",
+          "type": "string",
+          "default": "data-net-id"
+        }
+      },
+      "required": [
+        "view_edge_id_attr",
+        "net_id_attr"
+      ]
+    }
+  },
+  "required": [
+    "node",
+    "edge"
+  ]
+}

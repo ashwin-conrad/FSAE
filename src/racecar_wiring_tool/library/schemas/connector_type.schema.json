@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/racecar-wiring/library/connector_type.schema.json",
+  "title": "ConnectorType",
+  "description": "Connector type definition for BOM metadata (part numbers, manufacturers, etc.)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "Immutable identifier for this connector type. Must start with 'C:' prefix.",
+      "type": "string",
+      "pattern": "^C:[a-zA-Z0-9_-]+$",
+      "readOnly": true
+    },
+    "label": {
+      "description": "Human-readable name for this connector type.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Long-form description of the connector type.",
+      "type": "string"
+    },
+    "manufacturer": {
+      "description": "Manufacturer name (e.g., TE Connectivity, Molex, Deutsch).",
+      "type": "string"
+    },
+    "part_number": {
+      "description": "Manufacturer part number for the connector housing.",
+      "type": "string"
+    },
+    "pin_count": {
+      "description": "Total number of pins/positions in the connector. Must be >= number of pins in any port using this connector type.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "gender": {
+      "description": "Physical gender of the connector (male/female/neutral).",
+      "type": "string",
+      "enum": [
+        "male",
+        "female",
+        "neutral"
+      ]
+    },
+    "contact_part_number": {
+      "description": "Part number for individual pin contacts/terminals.",
+      "type": "string"
+    },
+    "seal_part_number": {
+      "description": "Part number for connector seal/gasket.",
+      "type": "string"
+    },
+    "wire_size_range": {
+      "description": "Acceptable wire gauge range (e.g., '18-22 AWG').",
+      "type": "string"
+    },
+    "datasheet_url": {
+      "description": "URL to manufacturer datasheet or technical documentation.",
+      "type": "string",
+      "format": "uri"
+    },
+    "tags": {
+      "description": "Free-form tags for filtering/grouping (e.g., automotive, sealed, high-current).",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "properties": {
+      "description": "User-defined properties for connector-specific metadata.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "extensions": {
+      "description": "Forward-compatible extension slot for tool-specific data.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "pin_count",
+    "gender"
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/racecar-wiring/library/enums/signal_role_enums.json",
+  "title": "SignalRoleEnums",
+  "description": "Enumerations for logical signal roles.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "signal_roles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "UNKNOWN",
+          "POWER_SUPPLY",
+          "GROUND",
+          "CHASSIS_GROUND",
+          "ANALOG_INPUT",
+          "ANALOG_OUTPUT",
+          "DIGITAL_INPUT",
+          "DIGITAL_OUTPUT",
+          "DIGITAL_INOUT",
+          "PWM_OUTPUT",
+          "SENSOR_SIGNAL",
+          "ACTUATOR_DRIVE",
+          "COMMUNICATION_TX",
+          "COMMUNICATION_RX",
+          "COMMUNICATION_CLK",
+          "CAN_H",
+          "CAN_L",
+          "LIN",
+          "SENT",
+          "FLEXRAY",
+          "ETHERNET_TX_P",
+          "ETHERNET_TX_N",
+          "ETHERNET_RX_P",
+          "ETHERNET_RX_N",
+          "DIAGNOSTIC_K",
+          "DIAGNOSTIC_L",
+          "SHIELD",
+          "RESERVED",
+          "OTHER"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "signal_roles"
+  ],
+  "definitions": {
+    "signal_role": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "POWER_SUPPLY",
+        "GROUND",
+        "CHASSIS_GROUND",
+        "ANALOG_INPUT",
+        "ANALOG_OUTPUT",
+        "DIGITAL_INPUT",
+        "DIGITAL_OUTPUT",
+        "DIGITAL_INOUT",
+        "PWM_OUTPUT",
+        "SENSOR_SIGNAL",
+        "ACTUATOR_DRIVE",
+        "COMMUNICATION_TX",
+        "COMMUNICATION_RX",
+        "COMMUNICATION_CLK",
+        "CAN_H",
+        "CAN_L",
+        "LIN",
+        "SENT",
+        "FLEXRAY",
+        "ETHERNET_TX_P",
+        "ETHERNET_TX_N",
+        "ETHERNET_RX_P",
+        "ETHERNET_RX_N",
+        "DIAGNOSTIC_K",
+        "DIAGNOSTIC_L",
+        "SHIELD",
+        "RESERVED",
+        "OTHER"
+      ]
+    }
+  }
+}

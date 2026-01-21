@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/racecar-wiring/projects/net.schema.json",
+  "title": "Net",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "Immutable identifier for this net (wire). Must start with 'W:' prefix.",
+      "type": "string",
+      "pattern": "^W:[a-zA-Z0-9_-]+$",
+      "readOnly": true
+    },
+    "label": {
+      "description": "Human-readable name for this net (mutable).",
+      "type": "string"
+    },
+    "signal_role": {
+      "description": "Logical role of this net (see signal_role_enums).",
+      "allOf": [
+        {
+          "$ref": "../../library/enums/signal_role_enums.json#/definitions/signal_role"
+        }
+      ]
+    },
+    "electrical_class": {
+      "description": "Electrical classification of this net (see electrical_class_enums).",
+      "allOf": [
+        {
+          "$ref": "../../library/enums/electrical_class_enums.json#/definitions/electrical_class"
+        }
+      ]
+    },
+    "voltage_domain": {
+      "description": "Voltage domain classification for this net.",
+      "allOf": [
+        {
+          "$ref": "../../library/enums/voltage_domain_enums.json#/definitions/voltage_domain"
+        }
+      ]
+    },
+    "connections": {
+      "description": "Connections from device instances to this net.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "device_instance_id": {
+            "description": "Reference to projects.device_instance.id.",
+            "type": "string"
+          },
+          "port_id": {
+            "description": "Identifier of the port type on the referenced device type.",
+            "type": "string"
+          },
+          "pin_id": {
+            "description": "Identifier of the pin type within the port.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_instance_id",
+          "port_id",
+          "pin_id"
+        ]
+      }
+    },
+    "properties": {
+      "description": "Net-level properties, e.g., impedance, termination details.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "extensions": {
+      "description": "Forward-compatible extension slot for tool-specific data.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "connections"
+  ]
+}

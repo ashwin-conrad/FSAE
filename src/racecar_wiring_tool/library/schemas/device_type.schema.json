@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/racecar-wiring/library/device_type.schema.json",
+  "title": "DeviceType",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "Immutable identifier for this device type. Must start with 'D:' prefix.",
+      "type": "string",
+      "pattern": "^D:[a-zA-Z0-9_-]+$",
+      "readOnly": true
+    },
+    "label": {
+      "description": "Human-readable name for this device type.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Long-form description of the device type.",
+      "type": "string"
+    },
+    "device_class": {
+      "description": "Classification of the device, should match a value in class_enums.device_classes.",
+      "allOf": [
+        {
+          "$ref": "../enums/class_enums.json#/definitions/device_class"
+        }
+      ]
+    },
+    "subclass": {
+      "description": "Optional subclass within the device class.",
+      "allOf": [
+        {
+          "$ref": "../enums/subclass_enums.json#/definitions/subclass"
+        }
+      ]
+    },
+    "safety_critical": {
+      "description": "Safety criticality classification for this device type.",
+      "allOf": [
+        {
+          "$ref": "../enums/safety_critical_enums.json#/definitions/safety_critical"
+        }
+      ]
+    },
+    "tags": {
+      "description": "Free-form tags for filtering/grouping.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ports": {
+      "description": "Definition of all ports exposed by this device type.",
+      "type": "array",
+      "items": {
+        "$ref": "port_type.schema.json"
+      }
+    },
+    "properties": {
+      "description": "Static properties of this device type (e.g., datasheet values).",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "extensions": {
+      "description": "Forward-compatible extension slot for tool-specific data.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "device_class",
+    "ports"
+  ]
+}

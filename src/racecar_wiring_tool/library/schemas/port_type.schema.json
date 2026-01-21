@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/racecar-wiring/library/port_type.schema.json",
+  "title": "PortType",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "Immutable identifier for this port type within the device type. Must start with 'P:' prefix followed by sequential number.",
+      "type": "string",
+      "pattern": "^P:[0-9]+$",
+      "readOnly": true
+    },
+    "label": {
+      "description": "Human-readable name for this port.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Long-form description of the port.",
+      "type": "string"
+    },
+    "direction": {
+      "description": "Logical direction of the port.",
+      "type": "string",
+      "enum": [
+        "input",
+        "output",
+        "inout",
+        "power",
+        "ground",
+        "mechanical",
+        "other"
+      ]
+    },
+    "gender": {
+      "description": "Physical gender of the connector port (male/female/neutral).",
+      "type": "string",
+      "enum": [
+        "male",
+        "female",
+        "neutral"
+      ],
+      "default": "female"
+    },
+    "signal_role": {
+      "description": "Logical role of the signal carried by this port (see signal_role_enums).",
+      "allOf": [
+        {
+          "$ref": "../enums/signal_role_enums.json#/definitions/signal_role"
+        }
+      ]
+    },
+    "electrical_class": {
+      "description": "Electrical classification of this port (see electrical_class_enums).",
+      "allOf": [
+        {
+          "$ref": "../enums/electrical_class_enums.json#/definitions/electrical_class"
+        }
+      ]
+    },
+    "connector_type_id": {
+      "description": "Optional reference to a connector type for BOM metadata (part numbers, manufacturer). If specified, the connector type's pin_count must be >= the number of pins in this port.",
+      "type": "string"
+    },
+    "pins": {
+      "description": "Pins that belong to this port.",
+      "type": "array",
+      "items": {
+        "$ref": "pin_type.schema.json"
+      }
+    },
+    "properties": {
+      "description": "Port-level properties, e.g., impedance, voltage range.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "extensions": {
+      "description": "Forward-compatible extension slot for tool-specific data.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "direction",
+    "pins"
+  ]
+}

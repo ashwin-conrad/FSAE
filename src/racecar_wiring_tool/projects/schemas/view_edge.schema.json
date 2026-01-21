@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/racecar-wiring/projects/view_edge.schema.json",
+  "title": "ViewEdge",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "Immutable identifier for this view edge. Must start with 'E:' prefix followed by sequential number.",
+      "type": "string",
+      "pattern": "^E:[0-9]+$",
+      "readOnly": true
+    },
+    "label": {
+      "description": "Human-readable label for the edge.",
+      "type": "string"
+    },
+    "source_node_id": {
+      "description": "Identifier of the source view node.",
+      "type": "string"
+    },
+    "target_node_id": {
+      "description": "Identifier of the target view node.",
+      "type": "string"
+    },
+    "net_id": {
+      "description": "Optional reference to the net that this edge represents.",
+      "type": "string"
+    },
+    "waypoints": {
+      "description": "Intermediate points along the edge path for routing.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ]
+      }
+    },
+    "properties": {
+      "description": "Edge-level visual or semantic properties.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "extensions": {
+      "description": "Forward-compatible extension slot for tool-specific data.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "id",
+    "source_node_id",
+    "target_node_id"
+  ]
+}

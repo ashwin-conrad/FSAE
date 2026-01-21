@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/racecar-wiring/projects/view_node.schema.json",
+  "title": "ViewNode",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "Immutable identifier for this view node. Must start with 'D:' (device), 'P:' (port), or 'WP:' (waypoint) prefix.",
+      "type": "string",
+      "pattern": "^(D:|P:|WP:)[a-zA-Z0-9_-]+$",
+      "readOnly": true
+    },
+    "label": {
+      "description": "Human-readable label for the node.",
+      "type": "string"
+    },
+    "ref_type": {
+      "description": "Type of entity this node references.",
+      "type": "string",
+      "enum": [
+        "device_instance",
+        "net",
+        "port",
+        "pin",
+        "waypoint",
+        "annotation",
+        "group",
+        "other"
+      ]
+    },
+    "ref_id": {
+      "description": "Identifier of the referenced entity (e.g., device_instance.id, net.id).",
+      "type": "string"
+    },
+    "position": {
+      "description": "Position of the node within the view.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ]
+    },
+    "size": {
+      "description": "Optional size of the node.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "properties": {
+      "description": "Node-level visual or semantic properties.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "extensions": {
+      "description": "Forward-compatible extension slot for tool-specific data.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "ref_type",
+    "ref_id",
+    "position"
+  ]
+}

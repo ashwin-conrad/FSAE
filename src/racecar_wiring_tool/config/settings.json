@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RaceCarWiringTool Settings",
+  "description": "Global tool settings and preferences. These settings affect tool behavior across all projects.",
+  
+  "auto_generate_ids": true,
+  "_comment_auto_generate_ids": "Automatically generate sequential IDs for ports (P:1, P:2...) and pins (X:1, X:2...) when creating device types",
+  
+  "validation_mode": "strict",
+  "_comment_validation_mode": "Validation strictness: 'strict' (fail on any error), 'warn' (log warnings but continue)",
+  
+  "snapshot_retention_days": 30,
+  "_comment_snapshot_retention_days": "Number of days to retain snapshot backups before automatic cleanup",
+  
+  "excel_auto_prefix": true,
+  "_comment_excel_auto_prefix": "Automatically add ID prefixes (D:, W:, C:) when importing from Excel if missing",
+  
+  "library_sync_strategy": "selective",
+  "_comment_library_sync_strategy": "Library sync strategy: 'selective' (skip modified files), 'all' (overwrite all), 'prompt' (ask for each conflict)",
+  
+  "default_view_type": "harness-overview",
+  "_comment_default_view_type": "Default view type when generating views: 'harness-overview', 'power-distribution', 'can-bus', 'sensor-cluster'",
+  
+  "excel_format_version": "1.0",
+  "_comment_excel_format_version": "Excel workbook format version for imports/exports",
+  
+  "drawio_template_path": null,
+  "_comment_drawio_template_path": "Custom draw.io template path (null = use default template)",
+  
+  "logging_level": "INFO",
+  "_comment_logging_level": "Logging verbosity: DEBUG, INFO, WARNING, ERROR, CRITICAL"
+}

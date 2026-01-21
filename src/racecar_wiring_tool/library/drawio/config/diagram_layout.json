@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Diagram layout configuration for view generation, aligned with Wiring Harness Drawing Standards",
+  "canvas": {
+    "width": 1600,
+    "height": 1200,
+    "description": "Fixed canvas dimensions in pixels matching template.drawio"
+  },
+  "geometry": {
+    "port_size": 20,
+    "port_spacing": 20,
+    "ports_per_row": 6,
+    "device_margin_x": 10,
+    "device_margin_y": 10,
+    "description": "Port and device geometry constants per Drawing Standards Section 5"
+  },
+  "zone_layout": {
+    "start_x": 100,
+    "start_y": 100,
+    "zone_spacing": 200,
+    "device_spacing_within_zone": 50,
+    "direction": "left_to_right",
+    "description": "Zone-based layout with equal spacing between zones"
+  },
+  "waypoint": {
+    "size": 2,
+    "relative_offset": {
+      "x": 0,
+      "y": 0
+    },
+    "description": "Waypoints overlaid at exact port centers with relative offset"
+  },
+  "layer_map": {
+    "device_instance": "LAYER:DEVICES",
+    "port": "LAYER:PORTS",
+    "waypoint": "LAYER:WAYPOINTS"
+  },
+  "scaling": {
+    "mm_per_px": 0.5,
+    "description": "Physical scale factor for length calculations"
+  },
+  "view_types": {
+    "harness-overview": {
+      "label": "Harness Overview",
+      "description": "Complete wiring harness with all nets",
+      "filters": {
+        "signal_roles": [],
+        "electrical_classes": []
+      }
+    },
+    "power-distribution": {
+      "label": "Power Distribution",
+      "description": "Power supply and ground nets only",
+      "filters": {
+        "signal_roles": ["POWER_SUPPLY", "GROUND", "CHASSIS_GROUND"],
+        "electrical_classes": []
+      }
+    },
+    "can-bus": {
+      "label": "CAN Bus",
+      "description": "CAN High and CAN Low network",
+      "filters": {
+        "signal_roles": ["CAN_H", "CAN_L"],
+        "electrical_classes": []
+      }
+    },
+    "sensor-cluster": {
+      "label": "Sensor Cluster",
+      "description": "Sensor and analog signals",
+      "filters": {
+        "signal_roles": ["SENSOR_SIGNAL", "ANALOG_INPUT", "ANALOG_OUTPUT"],
+        "electrical_classes": []
+      }
+    }
+  }
+}

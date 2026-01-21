@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/racecar-wiring/library/enums/class_enums.json",
+  "title": "ClassEnums",
+  "description": "Enumerations for device, port, and pin classes.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "device_classes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "UNKNOWN",
+          "ECU",
+          "SENSOR",
+          "ACTUATOR",
+          "CONNECTOR",
+          "HARNESS",
+          "POWER_DISTRIBUTION",
+          "SWITCH",
+          "FUSE",
+          "RELAY"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "port_classes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "LOGICAL_SIGNAL",
+          "POWER_SUPPLY",
+          "GROUND_REFERENCE",
+          "COMMUNICATION_BUS",
+          "MECHANICAL_INTERFACE",
+          "OTHER"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "pin_classes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "SIGNAL",
+          "POWER",
+          "GROUND",
+          "SHIELD",
+          "KEY",
+          "MECHANICAL",
+          "OTHER"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "device_classes",
+    "port_classes",
+    "pin_classes"
+  ],
+  "definitions": {
+    "device_class": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "ECU",
+        "SENSOR",
+        "ACTUATOR",
+        "CONNECTOR",
+        "HARNESS",
+        "POWER_DISTRIBUTION",
+        "SWITCH",
+        "FUSE",
+        "RELAY"
+      ]
+    },
+    "port_class": {
+      "type": "string",
+      "enum": [
+        "LOGICAL_SIGNAL",
+        "POWER_SUPPLY",
+        "GROUND_REFERENCE",
+        "COMMUNICATION_BUS",
+        "MECHANICAL_INTERFACE",
+        "OTHER"
+      ]
+    },
+    "pin_class": {
+      "type": "string",
+      "enum": [
+        "SIGNAL",
+        "POWER",
+        "GROUND",
+        "SHIELD",
+        "KEY",
+        "MECHANICAL",
+        "OTHER"
+      ]
+    }
+  }
+}

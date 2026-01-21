@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Diagram styling configuration for draw.io exports, aligned with Wiring Harness Drawing Standards",
+  "signal_role_colors": {
+    "UNKNOWN": "#808080",
+    "POWER_SUPPLY": "#FF0000",
+    "GROUND": "#000000",
+    "CHASSIS_GROUND": "#404040",
+    "ANALOG_INPUT": "#FF8C00",
+    "ANALOG_OUTPUT": "#FFA500",
+    "DIGITAL_INPUT": "#0000FF",
+    "DIGITAL_OUTPUT": "#4169E1",
+    "DIGITAL_INOUT": "#1E90FF",
+    "PWM_OUTPUT": "#8A2BE2",
+    "SENSOR_SIGNAL": "#FFA500",
+    "ACTUATOR_DRIVE": "#FF4500",
+    "COMMUNICATION_TX": "#00CED1",
+    "COMMUNICATION_RX": "#20B2AA",
+    "COMMUNICATION_CLK": "#48D1CC",
+    "CAN_H": "#00FF00",
+    "CAN_L": "#FFFF00",
+    "LIN": "#FF69B4",
+    "SENT": "#DDA0DD",
+    "FLEXRAY": "#BA55D3",
+    "ETHERNET_TX_P": "#00FA9A",
+    "ETHERNET_TX_N": "#00FF7F",
+    "ETHERNET_RX_P": "#3CB371",
+    "ETHERNET_RX_N": "#2E8B57",
+    "DIAGNOSTIC_K": "#FFD700",
+    "DIAGNOSTIC_L": "#DAA520",
+    "SHIELD": "#C0C0C0",
+    "RESERVED": "#D3D3D3",
+    "OTHER": "#A9A9A9"
+  },
+  "electrical_class_colors": {
+    "UNKNOWN": "#808080",
+    "LV_POWER_12V": "#FF0000",
+    "LV_POWER_24V": "#DC143C",
+    "HV_POWER": "#8B0000",
+    "LOGIC_3V3": "#4169E1",
+    "LOGIC_5V": "#0000FF",
+    "SENSOR_LOW_LEVEL": "#FFA500",
+    "SENSOR_HIGH_LEVEL": "#FF8C00",
+    "DIGITAL_SINGLE_ENDED": "#1E90FF",
+    "DIGITAL_DIFFERENTIAL": "#00BFFF",
+    "ANALOG_LOW_NOISE": "#FFD700",
+    "ANALOG_GENERAL": "#FFA500",
+    "COMMUNICATION_CAN": "#00FF00",
+    "COMMUNICATION_LIN": "#FF69B4",
+    "COMMUNICATION_ETHERNET": "#00FA9A",
+    "COMMUNICATION_OTHER": "#48D1CC",
+    "CHASSIS_GROUND": "#404040",
+    "SIGNAL_GROUND": "#000000",
+    "SHIELD": "#C0C0C0",
+    "ESD_SENSITIVE": "#FF1493",
+    "OTHER": "#A9A9A9"
+  },
+  "line_width_by_signal": {
+    "POWER_SUPPLY": 3,
+    "GROUND": 3,
+    "CHASSIS_GROUND": 3,
+    "HV_POWER": 4,
+    "CAN_H": 2,
+    "CAN_L": 2,
+    "ETHERNET_TX_P": 2,
+    "ETHERNET_TX_N": 2,
+    "ETHERNET_RX_P": 2,
+    "ETHERNET_RX_N": 2,
+    "default": 1
+  },
+  "gender_styles": {
+    "male": {
+      "border_style": "solid",
+      "border_width": 1
+    },
+    "female": {
+      "border_style": "dashed",
+      "border_width": 1
+    },
+    "neutral": {
+      "border_style": "dotted",
+      "border_width": 1
+    }
+  },
+  "default_styles": {
+    "device": {
+      "fillColor": "#FFFFFF",
+      "strokeColor": "#000000",
+      "strokeWidth": 2,
+      "fontColor": "#000000",
+      "fontSize": 12
+    },
+    "port": {
+      "fillColor": "#E0E0E0",
+      "strokeColor": "#000000",
+      "strokeWidth": 1,
+      "fontColor": "#000000",
+      "fontSize": 8
+    },
+    "waypoint": {
+      "fillColor": "#FF0000",
+      "strokeColor": "#FF0000",
+      "strokeWidth": 1,
+      "opacity": 0
+    },
+    "edge": {
+      "strokeWidth": 1,
+      "fontColor": "#000000",
+      "fontSize": 10
+    }
+  },
+  "label_templates": {
+    "device_instance": "{label}",
+    "port": "{label}",
+    "waypoint": ""
+  }
+}

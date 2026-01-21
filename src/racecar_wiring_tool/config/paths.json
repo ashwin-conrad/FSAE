@@ -1,0 +1,11 @@
+{
+  "library_root": "library",
+  "library_schema_dir": "library/schemas",
+  "library_enums_dir": "library/enums",
+  "library_data_dir": "library/data",
+  "project_root": "projects",
+  "project_schema_dir": "projects/schemas",
+  "drawio_schema_dir": "library/drawio/schemas",
+  "drawio_templates_dir": "library/drawio/templates",
+  "drawio_config_dir": "library/drawio/config"
+}

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "racecar-wiring-tool"
+version = "0.1.0"
+description = "A tooling package for managing race car wiring data using JSON as the source of truth, with Excel and draw.io projections."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Proprietary" }
+authors = [
+  { name = "Your Name" }
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "License :: Other/Proprietary License",
+  "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://example.com/racecar-wiring-tool"
+
+[project.scripts]
+racecar-wiring = "racecar_wiring_tool.tools.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/racecar-wiring/library/pin_type.schema.json",
+  "title": "PinType",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "Immutable identifier for this pin type within the port. Must start with 'X:' prefix followed by sequential number.",
+      "type": "string",
+      "pattern": "^X:[0-9]+$",
+      "readOnly": true
+    },
+    "label": {
+      "description": "Human-readable name for this pin.",
+      "type": "string"
+    },
+    "index": {
+      "description": "Ordinal index of this pin within the port, starting from 1.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "gender": {
+      "description": "Physical gender of the pin (male/female/neutral). Typically inherits from port.",
+      "type": "string",
+      "enum": [
+        "male",
+        "female",
+        "neutral"
+      ],
+      "default": "female"
+    },
+    "electrical_class": {
+      "description": "Electrical classification of this pin (see electrical_class_enums).",
+      "allOf": [
+        {
+          "$ref": "../enums/electrical_class_enums.json#/definitions/electrical_class"
+        }
+      ]
+    },
+    "signal_role": {
+      "description": "Logical role of the signal at this pin (see signal_role_enums).",
+      "allOf": [
+        {
+          "$ref": "../enums/signal_role_enums.json#/definitions/signal_role"
+        }
+      ]
+    },
+    "properties": {
+      "description": "Pin-level properties, e.g., max current, max voltage.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "extensions": {
+      "description": "Forward-compatible extension slot for tool-specific data.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "index"
+  ]
+}
