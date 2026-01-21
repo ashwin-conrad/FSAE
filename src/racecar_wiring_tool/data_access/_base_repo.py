@@ -82,10 +82,10 @@ class BaseJsonRepository:
 
         path = self._object_path(object_type, object_id)
         path.parent.mkdir(parents=True, exist_ok=True)
-        # Deterministic JSON output.
+        # Pretty-printed JSON output with 2-space indentation
         tmp_path = path.with_suffix(path.suffix + ".tmp")
         with tmp_path.open("w", encoding="utf-8", newline="\n") as f:
-            json.dump(obj, f, sort_keys=True, separators=(",", ":"))
+            json.dump(obj, f, indent=2, sort_keys=True)
         tmp_path.replace(path)
 
         self._cache[(object_type, object_id)] = obj
@@ -106,9 +106,12 @@ class BaseJsonRepository:
         return self.root_dir / name
 
     def _object_path(self, object_type: str, object_id: str) -> Path:
-        # Sanitize object_id for filesystem (Windows drive letter issue with "D:")
-        safe_id = object_id.replace(":", "_")
-        return self._object_dir(object_type) / f"{safe_id}.json"
+        """
+        Return the path for a single object JSON file.
+        
+        With underscore-based IDs (D_ECU, P_ECU_1), no sanitization needed.
+        """
+        return self._object_dir(object_type) / f"{object_id}.json"
 
     def _schema_path(self, object_type: str) -> Optional[Path]:
         """

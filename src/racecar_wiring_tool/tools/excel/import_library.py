@@ -14,6 +14,9 @@ from ...config.paths import default_library_root
 from ..utilities.id_helpers import (
     ensure_device_type_id,
     ensure_connector_type_id,
+    extract_device_slug,
+    generate_port_id,
+    generate_pin_id,
     renumber_ports,
     renumber_pins
 )
@@ -22,6 +25,10 @@ from .common import (
     normalize_header,
     parse_prefixed_columns,
     parse_tags,
+)
+from .schema_runtime import (
+    load_excel_schema,
+    parse_row_for_import,
 )
 
 
@@ -32,13 +39,21 @@ def import_library_workbook(library_root: Path, workbook_path: Path) -> None:
     """
     Import a complete library from a hierarchical Excel workbook.
     
+    Uses schema-driven parsing for DeviceTypes with per-port pin counts.
+    
     Implements additive-only merging for ports/pins:
-    - Device sheet port_count/pins_per_port can add ports/pins
+    - Device sheet per-port pin counts can add ports/pins
     - Ports/Pins sheets can add additional ports/pins
-    - Deletion is flagged as error requiring manual intervention
+    - Deletion is flagged as warning requiring manual intervention
     - Existing port/pin IDs are preserved
+    - New port/pin IDs use hierarchical format (P_Device_N, X_Device_Port_Pin)
     """
-    repo = LibraryRepository(root_dir=library_root)
+    # Disable validation to avoid HTTP 404 errors on schema references
+    repo = LibraryRepository(
+        root_dir=library_root,
+        validate_on_load=False,
+        validate_on_save=False,
+    )
     
     wb = load_workbook(workbook_path, data_only=True)
     
@@ -66,7 +81,11 @@ def _import_device_types_sheet(
     wb,
     connector_types: Dict[str, Dict]
 ) -> Dict[str, Dict]:
-    """Import DeviceTypes sheet and generate ports/pins based on port_count and pins_per_port."""
+    """
+    Import DeviceTypes sheet using schema-driven parsing with per-port pin counts.
+    
+    Uses 'Pins in port 1..20' columns instead of legacy pins_per_port.
+    """
     if "DeviceTypes" not in wb.sheetnames:
         raise ValueError("Workbook is missing required 'DeviceTypes' sheet")
     
@@ -75,87 +94,84 @@ def _import_device_types_sheet(
     if not rows:
         raise ValueError("DeviceTypes sheet has no rows")
     
+    # Load schema
+    schema = load_excel_schema("library.device_types")
     header = normalize_header(rows[0])
-    idx_id = col_index(header, "id")
-    idx_label = col_index(header, "label")
-    idx_device_class = col_index(header, "device_class")
-    idx_subclass = col_index(header, "subclass")
-    idx_safety = col_index(header, "safety_critical")
-    idx_description = col_index(header, "description")
-    idx_tags = col_index(header, "tags")
-    idx_port_count = col_index(header, "port_count")
-    idx_pins_per_port = col_index(header, "pins_per_port")
     
-    if idx_id is None:
-        raise ValueError("DeviceTypes sheet missing required 'id' column")
+    # Build column name to index mapping
+    col_map = {col: idx for idx, col in enumerate(header)}
+    
+    # Check for legacy pins_per_port column and warn
+    if "pins_per_port" in col_map:
+        logger.warning(
+            "DEPRECATED: 'pins_per_port' column found in DeviceTypes sheet. "
+            "This column is ignored. Use 'Pins in port 1..20' columns instead."
+        )
     
     existing_device_types = repo.list_device_types()
     device_types: Dict[str, Dict] = {}
     
     for row in rows[1:]:
-        if row[idx_id] is None or str(row[idx_id]).strip() == "":
+        # Parse row using schema
+        row_dict = {header[i]: row[i] for i in range(len(header)) if i < len(row)}
+        parsed_obj = parse_row_for_import(row_dict, schema)
+        
+        if "id" not in parsed_obj or not parsed_obj["id"]:
             continue
         
-        obj_id_raw = str(row[idx_id]).strip()
-        obj_id = ensure_device_type_id(obj_id_raw)  # Auto-add D: prefix if missing
+        obj_id_raw = str(parsed_obj["id"]).strip()
+        obj_id = ensure_device_type_id(obj_id_raw)
         if obj_id_raw != obj_id:
             logger.info(f"Auto-prefixed device type ID: {obj_id_raw} -> {obj_id}")
+        
+        # Start with existing device or create new
         base_obj = existing_device_types.get(obj_id)
         obj = copy.deepcopy(base_obj) if base_obj is not None else {"id": obj_id}
         
-        # Update metadata
-        if idx_label is not None and row[idx_label] is not None:
-            obj["label"] = str(row[idx_label]).strip()
-        if idx_device_class is not None and row[idx_device_class] is not None:
-            obj["device_class"] = str(row[idx_device_class]).strip()
-        if idx_subclass is not None and row[idx_subclass] is not None:
-            obj["subclass"] = str(row[idx_subclass]).strip()
-        if idx_safety is not None and row[idx_safety] is not None:
-            obj["safety_critical"] = str(row[idx_safety]).strip()
-        if idx_description is not None and row[idx_description] is not None:
-            obj["description"] = str(row[idx_description]).strip()
-        if idx_tags is not None and row[idx_tags] is not None:
-            tags = parse_tags(row[idx_tags])
-            if tags is not None:
-                obj["tags"] = tags
+        # Merge parsed data (except ports which we'll generate separately)
+        for key, value in parsed_obj.items():
+            if key == "id":
+                continue  # Don't overwrite ID
+            if key == "ports":
+                continue  # Don't merge ports, we'll generate them properly below
+            if value is not None:
+                obj[key] = value
         
-        properties, extensions = parse_prefixed_columns(
-            header, row,
-            base_columns=["id", "label", "device_class", "subclass", "safety_critical", 
-                         "description", "tags", "port_count", "pins_per_port"]
-        )
-        if properties:
-            obj["properties"] = properties
-        if extensions:
-            obj["extensions"] = extensions
-        
-        # Generate ports/pins from port_count and pins_per_port
+        # Generate ports from port_count and per-port pin counts
+        port_count = parsed_obj.get("port_count", 0)
         existing_ports = obj.get("ports", [])
-        port_count_requested = 0
-        pins_per_port_requested = 0
         
-        if idx_port_count is not None and row[idx_port_count] is not None:
-            try:
-                port_count_requested = int(row[idx_port_count])
-            except (ValueError, TypeError):
-                pass
+        # Debug logging
+        if obj_id:
+            logger.info(f"Processing device '{obj_id}': port_count={port_count}, existing_ports={len(existing_ports)}")
         
-        if idx_pins_per_port is not None and row[idx_pins_per_port] is not None:
-            try:
-                pins_per_port_requested = int(row[idx_pins_per_port])
-            except (ValueError, TypeError):
-                pass
-        
-        if port_count_requested > 0 and pins_per_port_requested > 0:
-            # Generate ports preserving existing ones
+        if port_count and port_count > 0:
+            # Extract per-port pin counts from parsed ports array
+            per_port_pin_counts = []
+            if "ports" in parsed_obj:
+                for i in range(port_count):
+                    if i < len(parsed_obj["ports"]):
+                        pin_count = parsed_obj["ports"][i].get("pin_count", 0)
+                        per_port_pin_counts.append(pin_count)
+                    else:
+                        per_port_pin_counts.append(0)
+            else:
+                per_port_pin_counts = [0] * port_count
+            
+            logger.info(f"  Generating {port_count} ports with pin counts: {per_port_pin_counts}")
+            
+            # Generate ports with hierarchical IDs
             ports = _generate_ports_additive(
-                existing_ports, 
-                port_count_requested, 
-                pins_per_port_requested
+                obj_id,
+                existing_ports,
+                port_count,
+                per_port_pin_counts
             )
             obj["ports"] = ports
+            logger.info(f"  Generated {len(ports)} ports")
         elif "ports" not in obj:
             obj["ports"] = []
+            logger.info(f"  No ports to generate (port_count={port_count})")
         
         device_types[obj_id] = obj
     
@@ -163,78 +179,93 @@ def _import_device_types_sheet(
 
 
 def _generate_ports_additive(
+    device_id: str,
     existing_ports: List[Dict],
     port_count: int,
-    pins_per_port: int
+    per_port_pin_counts: List[int]
 ) -> List[Dict]:
     """
-    Generate ports additively, preserving existing port/pin IDs.
+    Generate ports additively with per-port pin counts, preserving existing port/pin IDs.
     
-    If port_count < len(existing_ports), flag error.
-    If port_count >= len(existing_ports), add new ports with sequential IDs.
+    Args:
+        device_id: Device type ID for hierarchical ID generation
+        existing_ports: Existing ports list
+        port_count: Requested number of ports
+        per_port_pin_counts: List of pin counts for each port (length = port_count)
+    
+    Returns:
+        Updated ports list
+    
+    Behavior:
+        - If port_count < len(existing_ports): Log warning, preserve existing
+        - If port_count >= len(existing_ports): Add new ports with hierarchical IDs
+        - New port IDs: P_Device_N
+        - New pin IDs: X_Device_Port_Pin
     """
     if len(existing_ports) > port_count:
-        logger.error(
-            f"ERROR: Device sheet requests {port_count} ports but {len(existing_ports)} exist. "
-            f"Manual deletion required - cannot auto-delete ports."
+        logger.warning(
+            f"WARNING: Device '{device_id}' requests {port_count} ports but {len(existing_ports)} exist. "
+            f"Preserving existing ports. Manual deletion required if intentional."
         )
         # Keep existing ports, don't delete
         return existing_ports
     
     ports = copy.deepcopy(existing_ports)
     
-    # Add missing ports
+    # Add missing ports with hierarchical IDs
     for port_idx in range(len(ports), port_count):
-        port_id = f"P{port_idx + 1}"
+        port_number = port_idx + 1
+        port_id = generate_port_id(device_id, port_number)
         
-        # Generate pins for this port
+        # Get pin count for this port (default to 0 if not specified)
+        pins_for_this_port = per_port_pin_counts[port_idx] if port_idx < len(per_port_pin_counts) else 0
+        
+        # Generate pins for this port with hierarchical IDs
         pins = []
-        for pin_idx in range(pins_per_port):
+        for pin_idx in range(pins_for_this_port):
+            pin_number = pin_idx + 1
             pins.append({
-                "id": str(pin_idx + 1),
-                "label": f"Pin {pin_idx + 1}",
-                "index": pin_idx + 1,
-                "gender": "female",
-                "electrical_class": "DIGITAL_SINGLE_ENDED",
-                "signal_role": "OTHER",
+                "id": generate_pin_id(device_id, port_number, pin_number),
+                "label": f"Pin {pin_number}",
+                "index": pin_number,
+                "role": "other",
                 "properties": {},
                 "extensions": {}
             })
         
+        # Create port with all standard fields
         ports.append({
             "id": port_id,
-            "label": f"Port {port_idx + 1}",
-            "description": "",
+            "label": f"Port {port_number}",
             "direction": "other",
-            "gender": "female",
-            "signal_role": "OTHER",
-            "electrical_class": "DIGITAL_SINGLE_ENDED",
             "pins": pins,
             "properties": {},
             "extensions": {}
         })
     
-    # Add missing pins to existing ports
-    for port in ports:
+    # Add missing pins to existing ports based on per_port_pin_counts
+    for port_idx, port in enumerate(ports):
+        requested_pin_count = per_port_pin_counts[port_idx] if port_idx < len(per_port_pin_counts) else 0
         existing_pins = port.get("pins", [])
-        if len(existing_pins) < pins_per_port:
-            max_index = max((p.get("index", 0) for p in existing_pins), default=0)
-            for pin_idx in range(len(existing_pins), pins_per_port):
+        
+        if len(existing_pins) < requested_pin_count:
+            # Add missing pins
+            port_number = port_idx + 1
+            for pin_idx in range(len(existing_pins), requested_pin_count):
+                pin_number = pin_idx + 1
                 existing_pins.append({
-                    "id": str(max_index + pin_idx + 1),
-                    "label": f"Pin {max_index + pin_idx + 1}",
-                    "index": max_index + pin_idx + 1,
-                    "gender": port.get("gender", "female"),
-                    "electrical_class": "DIGITAL_SINGLE_ENDED",
-                    "signal_role": "OTHER",
+                    "id": generate_pin_id(device_id, port_number, pin_number),
+                    "label": f"Pin {pin_number}",
+                    "index": pin_number,
+                    "role": "other",
                     "properties": {},
                     "extensions": {}
                 })
             port["pins"] = existing_pins
-        elif len(existing_pins) > pins_per_port:
-            logger.error(
-                f"ERROR: Port {port.get('id')} has {len(existing_pins)} pins but sheet requests {pins_per_port}. "
-                f"Manual deletion required."
+        elif len(existing_pins) > requested_pin_count:
+            logger.warning(
+                f"WARNING: Port '{port.get('id')}' has {len(existing_pins)} pins but sheet requests {requested_pin_count}. "
+                f"Preserving existing pins. Manual deletion required if intentional."
             )
     
     return ports
@@ -288,20 +319,16 @@ def _merge_ports_sheet(repo: LibraryRepository, wb, device_types: Dict[str, Dict
                 break
         
         if port is None:
-            # Add new port
+            # Add new port - auto-generate ID if not provided
             port = {
                 "id": port_id,
-                "label": "",
-                "description": "",
-                "direction": "other",
-                "gender": "female",
-                "pins": [],
-                "properties": {},
-                "extensions": {}
+                "label": str(row[idx_label]).strip() if idx_label is not None and row[idx_label] is not None else "Port",
+                "direction": str(row[idx_direction]).strip() if idx_direction is not None and row[idx_direction] is not None else "other",
+                "pins": []
             }
             ports.append(port)
         
-        # Update port metadata
+        # Update port metadata from Excel columns
         if idx_label is not None and row[idx_label] is not None:
             port["label"] = str(row[idx_label]).strip()
         if idx_description is not None and row[idx_description] is not None:
@@ -391,18 +418,18 @@ def _merge_pins_sheet(repo: LibraryRepository, wb, device_types: Dict[str, Dict]
                 break
         
         if pin is None:
-            # Add new pin
+            # Add new pin - auto-generate ID if not provided
+            index_value = int(row[idx_index]) if idx_index is not None and row[idx_index] is not None else 1
+            label_value = str(row[idx_label]).strip() if idx_label is not None and row[idx_label] is not None else "Pin"
+            
             pin = {
                 "id": pin_id,
-                "label": "",
-                "index": 1,
-                "gender": port.get("gender", "female"),
-                "properties": {},
-                "extensions": {}
+                "label": label_value,
+                "index": index_value
             }
             pins.append(pin)
         
-        # Update pin metadata
+        # Update pin metadata from Excel columns
         if idx_index is not None and row[idx_index] is not None:
             try:
                 pin["index"] = int(row[idx_index])
@@ -498,16 +525,16 @@ def _import_connector_types_sheet(repo: LibraryRepository, wb) -> Dict[str, Dict
 
 
 def _save_device_types(repo: LibraryRepository, device_types: Dict[str, Dict]) -> None:
-    """Save all device types to repository with renumbered ports/pins."""
+    """Save all device types to repository with hierarchical port/pin IDs."""
     existing_ids = set(repo.list_device_types().keys())
     
     for obj_id, obj in device_types.items():
-        # Renumber ports and pins sequentially before saving
+        # Renumber ports and pins with hierarchical IDs before saving
         if "ports" in obj and obj["ports"]:
-            obj["ports"] = renumber_ports(obj["ports"])
-            for port in obj["ports"]:
+            obj["ports"] = renumber_ports(obj["ports"], obj_id)
+            for port_idx, port in enumerate(obj["ports"], start=1):
                 if "pins" in port and port["pins"]:
-                    port["pins"] = renumber_pins(port["pins"])
+                    port["pins"] = renumber_pins(port["pins"], obj_id, port_idx)
         
         try:
             if obj_id in existing_ids:

@@ -6,9 +6,9 @@
   "additionalProperties": false,
   "properties": {
     "id": {
-      "description": "Immutable identifier for this pin type within the port. Must start with 'X:' prefix followed by sequential number.",
+      "description": "Hierarchical identifier for this pin type within the port. Format: X_<device>_<port>_<pin> (e.g., X_ECU_1_2).",
       "type": "string",
-      "pattern": "^X:[0-9]+$",
+      "pattern": "^X_[a-zA-Z0-9_-]+_[0-9]+_[0-9]+$",
       "readOnly": true
     },
     "label": {

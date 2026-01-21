@@ -233,19 +233,48 @@ racecar-wiring export-library --project UA-28 library.xlsx
 
 # Edit library.xlsx in Excel:
 # - Add device types (ECU, sensor, actuator, etc.)
-# - Define ports (power, ground, CAN, sensor signals)
-# - Define pins for each port
-# - Set electrical properties (voltage domain, signal role)
+# - Set port_count (1-20)
+# - Fill "Pins in port 1" through "Pins in port N" columns
+# - Advanced: Edit Ports/Pins sheets for connector types, signal metadata
 
 # Import changes back
 racecar-wiring import-library --project UA-28 library.xlsx --apply
 ```
 
-**Excel Structure:**
-- **DeviceTypes** sheet: Device metadata
-- **Ports** sheet: Port definitions (connector types, gender)
-- **Pins** sheet: Pin definitions (signal, voltage, wire gauge)
-- **Enums** sheets: Valid values for dropdowns
+**Excel Structure (Schema-Driven):**
+- **DeviceTypes** sheet: One-stop device definition with 20 per-port pin columns
+  - Base columns: `id`, `label`, `device_class`, `subclass`, `safety_critical`, `port_count`
+  - Repeater columns: `Pins in port 1` through `Pins in port 20` (stable template)
+  - Property/extension columns: `prop:*`, `ext:*`
+- **Ports** sheet: Advanced overrides for connector types, electrical metadata
+- **Pins** sheet: Advanced overrides for pin-level signal roles, electrical classes
+- **ConnectorTypes** sheet: Physical connector BOM metadata
+- **Enums** sheet (hidden): Dropdown reference data (auto-refreshed on export)
+
+**One-Stop Workflow (DeviceTypes Only):**
+1. Set device metadata (`id`, `label`, `device_class`)
+2. Set `port_count` (e.g., 3 for a 3-port device)
+3. Fill `Pins in port 1`, `Pins in port 2`, `Pins in port 3` (blank = 0)
+4. Import → Ports/Pins auto-created with hierarchical IDs (`P_Device_1`, `X_Device_1_2`)
+
+**Advanced Workflow (Ports/Pins Sheets):**
+1. Export after DeviceTypes import → Ports/Pins sheets populated
+2. Edit connector types per port (`connector_type_id` column)
+3. Edit pin electrical metadata (`signal_role`, `electrical_class`)
+4. Import → Additive merge (never deletes existing ports/pins, warns on conflicts)
+
+**New Sync Commands:**
+```bash
+# Interactive main library sync
+racecar-wiring sync-main-library
+# Prompts: JSON→Excel or Excel→JSON
+# Default: <library_root>/library.xlsx
+
+# Interactive project library sync
+racecar-wiring sync-project-library
+# Lists projects → select → prompts direction
+# Default: <project>/library/library.xlsx
+```
 
 ---
 

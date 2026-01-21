@@ -6,9 +6,9 @@
   "additionalProperties": false,
   "properties": {
     "id": {
-      "description": "Immutable identifier for this view node. Must start with 'D:' (device), 'P:' (port), or 'WP:' (waypoint) prefix.",
+      "description": "Immutable identifier for this view node. Must start with 'D_' (device), 'P_' (port), or 'WP_' (waypoint) prefix.",
       "type": "string",
-      "pattern": "^(D:|P:|WP:)[a-zA-Z0-9_-]+$",
+      "pattern": "^(D_|P_|WP_)[a-zA-Z0-9_-]+$",
       "readOnly": true
     },
     "label": {

@@ -6,9 +6,9 @@
   "additionalProperties": false,
   "properties": {
     "id": {
-      "description": "Immutable identifier for this device type. Must start with 'D:' prefix.",
+      "description": "Immutable identifier for this device type. Must start with 'D_' prefix.",
       "type": "string",
-      "pattern": "^D:[a-zA-Z0-9_-]+$",
+      "pattern": "^D_[a-zA-Z0-9_-]+$",
       "readOnly": true
     },
     "label": {

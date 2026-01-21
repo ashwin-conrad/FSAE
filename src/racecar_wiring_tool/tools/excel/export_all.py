@@ -88,6 +88,14 @@ def export_all_unified(project_name: str, output_path: Path) -> None:
     _export_enums_sheet(wb, enums_data)
     
     # Save workbook
+    # Ensure output_path has .xlsx extension
+    if output_path.is_dir():
+        output_path = output_path / f"{project_name}_unified.xlsx"
+    elif not output_path.suffix:
+        output_path = output_path.with_suffix(".xlsx")
+    elif output_path.suffix.lower() != ".xlsx":
+        output_path = output_path.with_suffix(".xlsx")
+    
     output_path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(output_path)
     print(f"✓ Exported unified workbook for project '{project_name}' to {output_path}")

@@ -1,0 +1,60 @@
+{
+  "sheet": "DeviceTypes",
+  "base": [
+    {
+      "column": "id",
+      "path": "id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "column": "label",
+      "path": "label",
+      "type": "string"
+    },
+    {
+      "column": "device_class",
+      "path": "device_class",
+      "type": "enum",
+      "enum_from": "class_enums"
+    },
+    {
+      "column": "subclass",
+      "path": "subclass",
+      "type": "string"
+    },
+    {
+      "column": "safety_critical",
+      "path": "safety_critical",
+      "type": "boolean"
+    },
+    {
+      "column": "description",
+      "path": "description",
+      "type": "string"
+    },
+    {
+      "column": "tags",
+      "path": "tags",
+      "type": "string"
+    },
+    {
+      "column": "port_count",
+      "path": "port_count",
+      "type": "integer",
+      "min": 0,
+      "max": 20
+    }
+  ],
+  "repeaters": [
+    {
+      "count_fixed": 20,
+      "column_template": "Pins in port {i}",
+      "path_template": "ports[{i-1}].pin_count",
+      "type": "integer",
+      "min": 0
+    }
+  ],
+  "properties_prefix": "prop:",
+  "extensions_prefix": "ext:"
+}

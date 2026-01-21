@@ -6,9 +6,9 @@
   "additionalProperties": false,
   "properties": {
     "id": {
-      "description": "Immutable identifier for this view. Must start with 'VIEW:' prefix.",
+      "description": "Immutable identifier for this view. Must start with 'VIEW_' prefix.",
       "type": "string",
-      "pattern": "^VIEW-[a-zA-Z0-9_-]+$",
+      "pattern": "^VIEW_[a-zA-Z0-9_-]+$",
       "readOnly": true
     },
     "label": {

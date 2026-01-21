@@ -7,9 +7,9 @@
   "additionalProperties": false,
   "properties": {
     "id": {
-      "description": "Immutable identifier for this connector type. Must start with 'C:' prefix.",
+      "description": "Immutable identifier for this connector type. Must start with 'C_' prefix.",
       "type": "string",
-      "pattern": "^C:[a-zA-Z0-9_-]+$",
+      "pattern": "^C_[a-zA-Z0-9_-]+$",
       "readOnly": true
     },
     "label": {

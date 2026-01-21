@@ -51,6 +51,14 @@ def export_instances(project_root: Path, output_path: Path) -> None:
             row.append(extensions.get(name, ""))
         ws.append(row)
 
+    # Ensure output_path has .xlsx extension
+    if output_path.is_dir():
+        output_path = output_path / "instances.xlsx"
+    elif not output_path.suffix:
+        output_path = output_path.with_suffix(".xlsx")
+    elif output_path.suffix.lower() != ".xlsx":
+        output_path = output_path.with_suffix(".xlsx")
+    
     output_path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(output_path)
 

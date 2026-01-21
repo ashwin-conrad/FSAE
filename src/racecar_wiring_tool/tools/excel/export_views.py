@@ -71,6 +71,14 @@ def export_views(project_root: Path, output_path: Path) -> None:
             ]
             ws.append(row)
 
+    # Ensure output_path has .xlsx extension
+    if output_path.is_dir():
+        output_path = output_path / "views.xlsx"
+    elif not output_path.suffix:
+        output_path = output_path.with_suffix(".xlsx")
+    elif output_path.suffix.lower() != ".xlsx":
+        output_path = output_path.with_suffix(".xlsx")
+    
     wb.save(output_path)
     print(f"✓ Views exported to {output_path}")
 

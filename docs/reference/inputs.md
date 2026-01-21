@@ -438,66 +438,127 @@ All JSON files are validated on load/save using JSON Schema Draft 7.
 
 ## ID Conventions
 
-### Recommended Naming Patterns
+### Current ID Format (Underscore-based Hierarchical)
 
-- **Device type IDs:** `<category>-<name>` (e.g., `ecu-primary`, `sensor-temperature`)
-- **Connector type IDs:** `conn-<manufacturer>-<part>` (e.g., `conn-dt04-4p`)
-- **Device instance IDs:** `<type-short>-<location>` or `<type-short><number>` (e.g., `ecu1`, `sensor-fl`)
-- **Net IDs:** `<signal-name>` (e.g., `can-h`, `12v-main`, `gnd`)
-- **View IDs:** `<view-type>-<number>` (e.g., `harness-overview-01`, `power-dist-01`)
+**Design Philosophy:**
+- IDs use underscores instead of colons to match filesystem filenames exactly
+- Hierarchical structure embeds parent context (e.g., port IDs include device name)
+- No sanitization needed - IDs map 1:1 to JSON filenames
 
-**ID Constraints:**
-- Must be unique within their domain
-- Alphanumeric plus hyphens recommended
-- Case-sensitive
+**ID Patterns by Entity Type:**
+
+| Entity Type | Format | Example | Description |
+|------------|--------|---------|-------------|
+| Device Type | `D_<slug>` | `D_ECU_PRIMARY` | Library device type |
+| Connector Type | `C_<slug>` | `C_DT04_4P` | Library connector type |
+| Port Type | `P_<device>_<num>` | `P_ECU_PRIMARY_1` | Port on device type |
+| Pin Type | `X_<device>_<port>_<pin>` | `X_ECU_PRIMARY_1_2` | Pin on port |
+| Device Instance | `D_<name>` | `D_ECU1` | Project device instance |
+| Net (Wire) | `W_<signal>` | `W_CAN_H` | Project net/wire |
+| View | `VIEW_<name>` | `VIEW_HARNESS_OVERVIEW_01` | Project view/diagram |
+
+**Hierarchical Relationships:**
+- Port IDs contain device slug: `P_ECU_PRIMARY_1` belongs to `D_ECU_PRIMARY`
+- Pin IDs contain device and port: `X_ECU_PRIMARY_1_2` is pin 2 on port 1 of `D_ECU_PRIMARY`
+- File storage: `D_ECU_PRIMARY.json` contains ports with IDs like `P_ECU_PRIMARY_1`
+
+**Validation Regex:**
+```regex
+# Device Type
+^D_[a-zA-Z0-9_-]+$
+
+# Connector Type
+^C_[a-zA-Z0-9_-]+$
+
+# Port Type (hierarchical)
+^P_[a-zA-Z0-9_-]+_[0-9]+$
+
+# Pin Type (hierarchical)
+^X_[a-zA-Z0-9_-]+_[0-9]+_[0-9]+$
+
+# Device Instance
+^D_[a-zA-Z0-9_-]+$
+
+# Net (Wire)
+^W_[a-zA-Z0-9_-]+$
+
+# View
+^VIEW_[a-zA-Z0-9_-]+$
+```
+
+**ID Generation Rules:**
+- Device/Connector slugs: Alphanumeric, underscores, hyphens (user-provided)
+- Port numbers: Sequential 1-based integers
+- Pin numbers: Sequential 1-based integers within each port
+- IDs are case-sensitive and immutable after creation
+
+**Examples:**
+
+```json
+// Device Type: D_SENSOR_TEMP.json
+{
+  "id": "D_SENSOR_TEMP",
+  "ports": [
+    {
+      "id": "P_SENSOR_TEMP_1",
+      "pins": [
+        {"id": "X_SENSOR_TEMP_1_1"},
+        {"id": "X_SENSOR_TEMP_1_2"}
+      ]
+    }
+  ]
+}
+
+// Device Instance: D_TEMP_SENSOR_FL.json
+{
+  "id": "D_TEMP_SENSOR_FL",
+  "device_type_id": "D_SENSOR_TEMP"
+}
+
+// Net: W_SENSOR_DATA.json
+{
+  "id": "W_SENSOR_DATA",
+  "connections": [
+    {
+      "device_instance_id": "D_TEMP_SENSOR_FL",
+      "port_id": "P_SENSOR_TEMP_1",
+      "pin_id": "X_SENSOR_TEMP_1_1"
+    }
+  ]
+}
+```
 
 ---
 
-### Legacy ID Prefix Rules (For Reference)
+### Recommended Naming Patterns
 
-**Note:** The following prefix rules were used in an earlier Draw.io-based workflow. Current JSON-first architecture uses simpler IDs without prefixes, but these rules may be useful for understanding legacy data or implementing diagram generation.
+- **Device type IDs:** `D_<CATEGORY>_<NAME>` (e.g., `D_ECU_PRIMARY`, `D_SENSOR_TEMPERATURE`)
+- **Connector type IDs:** `C_<MANUFACTURER>_<PART>` (e.g., `C_DT04_4P`, `C_MOLEX_MINIFIT`)
+- **Device instance IDs:** `D_<TYPE>_<LOCATION>` or `D_<TYPE><NUMBER>` (e.g., `D_ECU1`, `D_SENSOR_FL`)
+- **Net IDs:** `W_<SIGNAL_NAME>` (e.g., `W_CAN_H`, `W_12V_MAIN`, `W_GND`)
+- **View IDs:** `VIEW_<TYPE>_<NUMBER>` (e.g., `VIEW_HARNESS_OVERVIEW_01`, `VIEW_POWER_DIST_01`)
 
-| Entity Type | Prefix | Example |
-|------------|--------|---------|
-| Assembly | `A:` | `A:HARNESS` |
-| Device | `D:` | `D:ACC` |
-| Port | `P:` | `P:ACC:1-F` |
-| Waypoint | `WP:` | `WP:ACC:1` |
-| Edge | `E:` | `E:ACC_VCU:1` |
+**ID Constraints:**
+- Must be unique within their domain
+- Alphanumeric plus underscores and hyphens
+- Case-sensitive (recommend UPPERCASE for library, lowercase for instances)
+- Port and pin IDs are auto-generated to enforce hierarchy
 
-#### Port ID Format (Legacy)
-**Format:** `P:DEVICE:INDEX-GENDER`
+---
 
-**Examples:**
-- `P:ACC:1-F` - Port 1 on ACC device (female)
-- `P:VCU:3-M` - Port 3 on VCU device (male)
+### Legacy ID Prefix Rules (Deprecated - For Reference Only)
 
-**Components:**
-- `DEVICE`: Device name (sanitized, uppercase with underscores)
-- `INDEX`: Port number (1-based integer)
-- `GENDER`: Either `M` (male) or `F` (female)
+**Note:** Prior to v0.2.0, the tool used colon-based prefixes (e.g., `D:ECU`, `P:1`, `X:2`). These have been replaced with underscore-based hierarchical IDs. Legacy data requires migration.
 
-#### Name Sanitization Algorithm (Legacy)
+| Legacy Format | Current Format | Migration |
+|---------------|----------------|-----------|
+| `D:ECU` | `D_ECU` | Replace `:` with `_` |
+| `P:1` | `P_<device>_1` | Add device context |
+| `X:2` | `X_<device>_<port>_2` | Add device and port context |
+| `C:DT04` | `C_DT04` | Replace `:` with `_` |
+| `W:CAN_H` | `W_CAN_H` | Replace `:` with `_` |
 
-Used for generating prefixed IDs from human-readable names:
-
-1. **Trim whitespace:** `"  Motor Controller  "` → `"Motor Controller"`
-2. **Convert to uppercase:** `"Motor Controller"` → `"MOTOR CONTROLLER"`
-3. **Replace special chars with underscores:** `"MOTOR CONTROLLER"` → `"MOTOR_CONTROLLER"`
-4. **Collapse multiple underscores:** `"MOTOR___CONTROLLER"` → `"MOTOR_CONTROLLER"`
-5. **Remove leading/trailing underscores:** `"_MOTOR_CONTROLLER_"` → `"MOTOR_CONTROLLER"`
-
-#### Validation Regex (Legacy)
-
-```regex
-# Assembly
-^A:[A-Z0-9_]+$
-
-# Device
-^D:[A-Z0-9_]+$
-
-# Port
-^P:[A-Z0-9_]+:\d+-(M|F)$
+**Migration Tool:** `racecar-wiring migrate-ids` (if available) will update legacy IDs and references.
 
 # Waypoint
 ^WP:[A-Z0-9_]+:\d+$

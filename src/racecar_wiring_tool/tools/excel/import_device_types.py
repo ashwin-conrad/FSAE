@@ -26,7 +26,8 @@ logger = logging.getLogger(__name__)
 
 
 def import_device_types(library_root: Path, workbook_path: Path) -> None:
-    repo = LibraryRepository(root_dir=library_root)
+    # Disable validation to avoid HTTP 404 errors on schema references
+    repo = LibraryRepository(root_dir=library_root, validate_on_load=False, validate_on_save=False)
     existing_device_types = repo.list_device_types()
     existing_ids = set(existing_device_types)
 

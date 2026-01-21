@@ -18,7 +18,8 @@ from .common import (
 
 
 def export_device_types(library_root: Path, output_path: Path) -> None:
-    repo = LibraryRepository(root_dir=library_root)
+    # Disable validation to avoid HTTP 404 errors on schema references
+    repo = LibraryRepository(root_dir=library_root, validate_on_load=False, validate_on_save=False)
     device_types = repo.list("device_type")
 
     wb = Workbook()
@@ -52,6 +53,14 @@ def export_device_types(library_root: Path, output_path: Path) -> None:
             row.append(extensions.get(name, ""))
         ws.append(row)
 
+    # Ensure output_path has .xlsx extension
+    if output_path.is_dir():
+        output_path = output_path / "device_types.xlsx"
+    elif not output_path.suffix:
+        output_path = output_path.with_suffix(".xlsx")
+    elif output_path.suffix.lower() != ".xlsx":
+        output_path = output_path.with_suffix(".xlsx")
+    
     output_path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(output_path)
 

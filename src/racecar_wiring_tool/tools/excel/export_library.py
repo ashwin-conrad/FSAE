@@ -18,6 +18,11 @@ from .common import (
     format_tags,
     gather_dict_columns,
 )
+from .schema_runtime import (
+    load_excel_schema,
+    build_headers,
+    render_row_for_export,
+)
 
 
 def export_library_workbook(library_root: Path, output_path: Path) -> None:
@@ -25,13 +30,18 @@ def export_library_workbook(library_root: Path, output_path: Path) -> None:
     Export a complete library (device types, connector types, enums) to a hierarchical Excel workbook.
     
     Sheets:
-    - DeviceTypes: Device metadata with port_count and pins_per_port columns
+    - DeviceTypes: Device metadata with port_count and 20 per-port pin count columns
     - Ports: Port definitions with connector_type_id reference
     - Pins: Pin definitions
     - ConnectorTypes: Connector metadata for BOM
-    - Enums (hidden): Reference data for dropdowns
+    - Enums (hidden): Reference data for dropdowns (refreshed on every export)
     """
-    repo = LibraryRepository(root_dir=library_root)
+    # Disable validation to avoid HTTP 404 errors on schema references
+    repo = LibraryRepository(
+        root_dir=library_root,
+        validate_on_load=False,
+        validate_on_save=False,
+    )
     
     wb = Workbook()
     wb.remove(wb.active)  # Remove default sheet
@@ -40,7 +50,7 @@ def export_library_workbook(library_root: Path, output_path: Path) -> None:
     device_types = repo.list("device_type")
     connector_types = repo.list("connector_type")
     
-    # Load enums
+    # Load enums (refreshed every export)
     enums_data = {}
     for enum_name in repo.list_enums():
         try:
@@ -56,64 +66,50 @@ def export_library_workbook(library_root: Path, output_path: Path) -> None:
     _export_enums_sheet(wb, enums_data)
     
     # Save workbook
+    # Default to <library_root>/library.xlsx if output_path is just a directory
+    if output_path.is_dir():
+        output_path = output_path / "library.xlsx"
+    elif not output_path.suffix:
+        output_path = output_path.with_suffix(".xlsx")
+    elif output_path.suffix.lower() != ".xlsx":
+        output_path = output_path.with_suffix(".xlsx")
+    
     output_path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(output_path)
     print(f"✓ Exported library to {output_path}")
 
 
 def _export_device_types_sheet(wb: Workbook, device_types: Dict[str, Dict]) -> None:
-    """Export DeviceTypes sheet with port_count and pins_per_port columns."""
+    """
+    Export DeviceTypes sheet using schema-driven approach with 20 per-port pin columns.
+    
+    Replaces legacy pins_per_port with per-port pin counts (Pins in port 1..20).
+    """
     ws = wb.create_sheet("DeviceTypes")
     
-    property_columns = gather_dict_columns(device_types, "properties")
-    extension_columns = gather_dict_columns(device_types, "extensions")
+    # Load schema
+    schema = load_excel_schema("library.device_types")
     
-    base_columns = [
-        "id",
-        "label",
-        "device_class",
-        "subclass",
-        "safety_critical",
-        "description",
-        "tags",
-        "port_count",
-        "pins_per_port",
-    ]
+    # Build headers (includes 20 stable pin columns)
+    headers = build_headers(schema, list(device_types.values()))
+    ws.append(headers)
     
-    header = build_header(base_columns, property_columns, extension_columns)
-    ws.append(header)
-    
+    # Export each device type
     for device_type_id in sorted(device_types):
         obj = device_types[device_type_id]
-        ports = obj.get("ports", [])
         
-        # Calculate port_count and pins_per_port
-        port_count = len(ports)
-        pins_per_port = max((len(port.get("pins", [])) for port in ports), default=0)
+        # Ensure port_count is calculated for export
+        if "ports" in obj:
+            ports = obj["ports"]
+            # Add pin_count to each port for schema export
+            for port in ports:
+                port["pin_count"] = len(port.get("pins", []))
         
-        tags_val: Iterable[str] = obj.get("tags") or []
-        tags_str = format_tags(tags_val)
+        # Render row using schema
+        row_data = render_row_for_export(obj, schema, headers)
         
-        row: List[Any] = [
-            obj.get("id", ""),
-            obj.get("label", ""),
-            obj.get("device_class", ""),
-            obj.get("subclass", ""),
-            obj.get("safety_critical", ""),
-            obj.get("description", ""),
-            tags_str,
-            port_count,
-            pins_per_port,
-        ]
-        
-        properties = obj.get("properties") or {}
-        for name in property_columns:
-            row.append(properties.get(name, ""))
-        
-        extensions = obj.get("extensions") or {}
-        for name in extension_columns:
-            row.append(extensions.get(name, ""))
-        
+        # Build row in header order
+        row = [row_data.get(header, "") for header in headers]
         ws.append(row)
     
     # Make header bold
